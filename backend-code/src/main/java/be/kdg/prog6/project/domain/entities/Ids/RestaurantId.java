@@ -8,4 +8,10 @@ public record RestaurantId(
 
 ) {
 
+
+
+    public static RestaurantId create() {
+        return new RestaurantId(UUID.randomUUID());
+    }
+
 }

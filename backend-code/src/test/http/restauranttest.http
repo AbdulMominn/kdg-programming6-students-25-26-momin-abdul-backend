@@ -1,0 +1,30 @@
+POST http://localhost:8080/create-restaurant
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Mama Rosa's Kitchen",
+  "address": {
+    "street": "42 Olive Street",
+    "city": "Florence",
+    "postalCode": 2020,
+    "country": "Italy"
+  },
+  "email": "contact@mamarosa.com",
+  "pictureUrl": [
+    "https://example.com/images/mamarosa-front.jpg",
+    "https://example.com/images/mamarosa-menu.jpg"
+  ],
+  "cuisineType": "ITALIAN",
+  "preparation_time": 30,
+  "openingHours": {
+    "monday": "09:00-22:00",
+    "tuesday": "09:00-22:00",
+    "wednesday": "09:00-22:00",
+    "thursday": "09:00-22:00",
+    "friday": "09:00-23:00",
+    "saturday": "10:00-23:00",
+    "sunday": "Closed"
+  },
+  "ownerId": "550e8400-e29b-41d4-a716-446655440000"
+}

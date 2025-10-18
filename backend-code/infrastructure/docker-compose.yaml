@@ -5,9 +5,9 @@ services:
     image: postgres:17.6-alpine
     restart: always
     environment:
-      POSTGRES_USER: 'user'
-      POSTGRES_PASSWORD: 'password'
-      POSTGRES_DB: 'postgres'
+      POSTGRES_USER: 'KDG'
+      POSTGRES_PASSWORD: 'kdg123'
+      POSTGRES_DB: 'KeepDishGoing'
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - '5443:5432'
