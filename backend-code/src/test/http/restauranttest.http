@@ -28,3 +28,42 @@ Content-Type: application/json
   },
   "ownerId": "550e8400-e29b-41d4-a716-446655440000"
 }
+
+
+###
+
+# curl -X POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+#  -H "Content-Type: application/x-www-form-urlencoded"
+#  -d "grant_type=password"
+#  -d "client_id=backend-client"
+#  -d "client_secret=YOUR_CLIENT_SECRET"
+#  -d "username=owner"
+#  -d "password=owner"
+POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = backend-client &
+client_secret = 2Tf53ChQVpmM04YNo2fc5IgKDe7t22mM  &
+username = owner &
+password = owner
+
+
+//saving the access token
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+###
+# curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+#  http://localhost:8080/secured/admin
+GET http://localhost:8080/secured/annotation
+Authorization: Bearer {{access_token}}
+###
+
+
+
+
+###
+
