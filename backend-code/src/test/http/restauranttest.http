@@ -1,4 +1,4 @@
-POST http://localhost:8080/create-restaurant
+POST http://localhost:8080/owner/restaurant/create-restaurant
 Accept: application/json
 Content-Type: application/json
 
@@ -25,8 +25,7 @@ Content-Type: application/json
     "friday": "09:00-23:00",
     "saturday": "10:00-23:00",
     "sunday": "Closed"
-  },
-  "ownerId": "550e8400-e29b-41d4-a716-446655440000"
+  }
 }
 
 
@@ -60,10 +59,56 @@ password = owner
 #  http://localhost:8080/secured/admin
 GET http://localhost:8080/secured/annotation
 Authorization: Bearer {{access_token}}
-###
-
-
 
 
 ###
 
+POST http://localhost:8080/owner/restaurant/0aa20fc0-76fb-4c27-84f1-684c48662062/dishes
+Content-Type: application/json
+
+{
+  "name": "Biryani",
+  "price": 7.99,
+  "type": "MAIN",
+  "tags": "HIGH_PROTEIN",
+  "pictureUrl": "https://example.com/Bryaani.jpg"
+}
+
+###
+
+PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/dish/3275babc-5c6d-45e4-a151-47ff07e8f0f8/out-of-stock
+
+###
+
+PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/dish/3275babc-5c6d-45e4-a151-47ff07e8f0f8/back-in-stock
+
+
+###
+
+PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/dish/3275babc-5c6d-45e4-a151-47ff07e8f0f8/edit
+Content-Type: application/json
+
+{
+  "name": "Biryani",
+  "price": 10.99,
+  "type": "MAIN",
+  "tags": "HIGH_PROTEIN",
+  "pictureUrl": "https://example.com/Bryaani.jpg"
+}
+
+###
+
+PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/dish/3275babc-5c6d-45e4-a151-47ff07e8f0f8/publish
+
+###
+
+PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/dish/3275babc-5c6d-45e4-a151-47ff07e8f0f8/unpublish
+#Goes to draft (wrong)  should go to Unpublished
+
+###
+
+PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/manual-close
+
+###
+
+PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/manual-open

@@ -1,0 +1,108 @@
+### Get Keycloak Access Token
+POST http://localhost:8180/realms/keepdishesgoing/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&
+client_id=backend-client&
+client_secret=2Tf53ChQVpmM04YNo2fc5IgKDe7t22mM&
+username=AbdulMomin &
+password=hello
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+### Create Restaurant
+POST http://localhost:8080/owner/restaurant/create-restaurant
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "name": "Mama Rosa's Kitchen",
+  "address": {
+    "street": "42 Olive Street",
+    "city": "Florence",
+    "postalCode": 2020,
+    "country": "Italy"
+  },
+  "email": "contact@mamarosa.com",
+  "pictureUrl": [
+    "https://example.com/images/mamarosa-front.jpg",
+    "https://example.com/images/mamarosa-menu.jpg"
+  ],
+  "cuisineType": "ITALIAN",
+  "preparation_time": 30,
+  "openingHours": {
+    "monday": "09:00-22:00",
+    "tuesday": "09:00-22:00",
+    "wednesday": "09:00-22:00",
+    "thursday": "09:00-22:00",
+    "friday": "09:00-23:00",
+    "saturday": "10:00-23:00",
+    "sunday": "Closed"
+  }
+}
+
+
+> {%
+    client.global.set("restaurantId", response.body.id);
+%}
+
+### Manual Close Restaurant
+PUT http://localhost:8080/owner/restaurant/1cd79cc2-634c-436a-93ca-b020ee158cd6/manual-close
+Authorization: Bearer {{access_token}}
+
+### Manual Open Restaurant
+PUT http://localhost:8080/owner/restaurant/1cd79cc2-634c-436a-93ca-b020ee158cd6/manual-open
+Authorization: Bearer {{access_token}}
+
+
+
+### Add Dish
+POST http://localhost:8080/owner/restaurant/1cd79cc2-634c-436a-93ca-b020ee158cd6/dishes
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "name": "Biryani",
+  "price": 7.99,
+  "type": "MAIN",
+  "tags": "HIGH_PROTEIN",
+  "pictureUrl": "https://example.com/Bryaani.jpg"
+}
+
+> {%
+    client.global.set("dishId", response.body.id);
+%}
+
+
+
+### Edit Dish
+PUT http://localhost:8080/owner/restaurant/{{restaurantId}}/dishes/{{dishId}}/edit
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "name": "Biryani Special",
+  "price": 10.99,
+  "type": "MAIN",
+  "tags": "HIGH_PROTEIN",
+  "pictureUrl": "https://example.com/Bryaani-special.jpg"
+}
+
+### Publish Dish
+PUT http://localhost:8080/owner/restaurant/{{restaurantId}}/dishes/{{dishId}}/publish
+Authorization: Bearer {{access_token}}
+
+### Unpublish Dish
+PUT http://localhost:8080/owner/restaurant/{{restaurantId}}/dishes/{{dishId}}/unpublish
+Authorization: Bearer {{access_token}}
+
+### Mark Out-of-Stock
+PUT http://localhost:8080/owner/restaurant/{{restaurantId}}/dishes/{{dishId}}/out-of-stock
+Authorization: Bearer {{access_token}}
+
+### Mark Back-in-Stock
+PUT http://localhost:8080/owner/restaurant/{{restaurantId}}/dishes/{{dishId}}/back-in-stock
+Authorization: Bearer {{access_token}}

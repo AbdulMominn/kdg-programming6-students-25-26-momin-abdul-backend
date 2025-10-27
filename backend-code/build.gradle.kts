@@ -30,8 +30,6 @@ dependencies {
     compileOnly ("org.projectlombok:lombok:1.18.30")
     annotationProcessor ("org.projectlombok:lombok:1.18.30")
 
-
-
     // Spring Modulith
     implementation("org.springframework.modulith:spring-modulith-starter-core:1.4.1")
     implementation("org.springframework.modulith:spring-modulith-core:1.4.1")

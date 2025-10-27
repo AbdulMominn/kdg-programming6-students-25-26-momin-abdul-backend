@@ -1,9 +1,8 @@
 package be.kdg.prog6.project.common.events;
 
-import be.kdg.prog6.project.domain.entities.Ids.OwnerId;
-import be.kdg.prog6.project.domain.valueobjects.Address;
-import be.kdg.prog6.project.domain.valueobjects.CuisineType;
-import be.kdg.prog6.project.domain.valueobjects.OpeningHours;
+import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.Address;
+import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.CuisineType;
+import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.OpeningHours;
 
 import java.time.LocalDateTime;
 import java.util.List;

@@ -1,0 +1,177 @@
+package be.kdg.prog6.project.restaurantmanagement.adapter.in;
+
+import be.kdg.prog6.project.identitymanagement.adapter.in.response.SecuredMessageDto;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.request.AddDishRequest;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.request.CreateRestaurantRequest;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.request.EditDishRequest;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.AddressDTO;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.OwnerInfoSecured;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.RestaurantDTO;
+import be.kdg.prog6.project.restaurantmanagement.domain.DishId;
+import be.kdg.prog6.project.restaurantmanagement.domain.Restaurant;
+import be.kdg.prog6.project.restaurantmanagement.domain.RestaurantId;
+import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.Address;
+import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.OpeningHours;
+import be.kdg.prog6.project.restaurantmanagement.port.in.command.*;
+import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/owner/restaurant")
+@PreAuthorize("hasAuthority('owner')")
+public class RestaurantController {
+
+
+    private final CreateRestaurantUseCase createRestaurantUseCase;
+    private final AddDishUseCase addDishUseCase;
+    private final EditDishUseCase editDishUseCase;
+    private final PublishDishUseCase publishDishUseCase;
+    private final UnpublishDishUseCase unpublishDishUseCase;
+    private final MarkDishBackInStockUseCase  markDishBackInStockUseCase;
+    private final MarkDishOutOfStockUseCase  markDishOutOfStockUseCase;
+    private final ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase;
+
+
+    public RestaurantController(CreateRestaurantUseCase createRestaurantUseCase, AddDishUseCase addDishUseCase, EditDishUseCase editDishUseCase, PublishDishUseCase publishDishUseCase, UnpublishDishUseCase unpublishDishUseCase, MarkDishBackInStockUseCase markDishBackInStockUseCase, MarkDishOutOfStockUseCase markDishOutOfStockUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase) {
+        this.createRestaurantUseCase = createRestaurantUseCase;
+        this.addDishUseCase = addDishUseCase;
+        this.editDishUseCase = editDishUseCase;
+        this.publishDishUseCase = publishDishUseCase;
+        this.unpublishDishUseCase = unpublishDishUseCase;
+        this.markDishBackInStockUseCase = markDishBackInStockUseCase;
+        this.markDishOutOfStockUseCase = markDishOutOfStockUseCase;
+        this.manuallyOpenCloseRestaurantUseCase = manuallyOpenCloseRestaurantUseCase;
+    }
+
+    @PostMapping("/create-restaurant")
+    public ResponseEntity<RestaurantDTO> createRestaurant(@RequestBody CreateRestaurantRequest request ,@AuthenticationPrincipal Jwt token) throws Exception {
+        String subjectId = token.getClaimAsString(StandardClaimNames.SUB);
+        CreateRestaurantCommand command = new CreateRestaurantCommand(
+                request.name(),
+                new Address(request.address().street(),
+                        request.address().postalCode(),
+                        request.address().city(),
+                        request.address().country()),
+                request.email(),
+                request.pictureUrl(),
+                request.cuisineType(),
+                request.preparation_time(),
+                OpeningHours.from(request.openingHours()),
+                UUID.fromString(subjectId)
+
+        );
+
+        Restaurant restaurant = this.createRestaurantUseCase.createRestaurant(command);
+        return ResponseEntity.ok(new RestaurantDTO(restaurant.getName(),
+                new AddressDTO(
+                        restaurant.getAddress().getStreet(),
+                        restaurant.getAddress().getCity(),
+                        restaurant.getAddress().getPostalCode(),
+                        restaurant.getAddress().getCountry()
+                ),
+                restaurant.getEmail(),
+                restaurant.getPicturesUrl(),
+                restaurant.getCuisineType(),
+                restaurant.getPreparation_time(),
+                restaurant.getOpeningHours().toMap(),
+                restaurant.getOwnerId().owner_id().toString()));
+    }
+
+    @PostMapping("/{restaurantId}/dishes/create")
+    public ResponseEntity<Void> createDish(
+            @PathVariable UUID restaurantId,
+            @RequestBody AddDishRequest request
+    ) {
+        AddDishCommand command = new AddDishCommand(restaurantId,
+                request.name(),
+                request.price(),
+                request.type(),
+                request.tags(),
+                request.picture());
+        addDishUseCase.handle(command);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{restaurantId}/dishes/{dishId}/edit")
+    public ResponseEntity<Void> editDish(@PathVariable String restaurantId,
+                                         @PathVariable String dishId,
+                                         @RequestBody EditDishRequest request) {
+       EditDishCommand command = new EditDishCommand(new RestaurantId(UUID.fromString(restaurantId)).restaurant_id(),
+               new DishId(UUID.fromString(dishId)).dish_id(),
+               request.name(),
+               request.price(),
+               request.type(),
+               request.tags(),
+               request.pictureUrl());
+
+       editDishUseCase.editDish(command);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{restaurantId}/dishes/{dishId}/publish")
+    public ResponseEntity<Void> publishDish(@PathVariable String restaurantId,
+                                            @PathVariable String dishId) {
+        publishDishUseCase.publishDish(new PublishDishCommand(
+                new RestaurantId(UUID.fromString(restaurantId)).restaurant_id(),
+                new DishId(UUID.fromString(dishId)).dish_id()
+        ));
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{restaurantId}/dishes/{dishId}/unpublish")
+    public ResponseEntity<Void> unpublishDish(@PathVariable String restaurantId,
+                                              @PathVariable String dishId) {
+        unpublishDishUseCase.unpublishDish(new UnpublishDishCommand(
+                new RestaurantId(UUID.fromString(restaurantId)).restaurant_id(),
+                new DishId(UUID.fromString(dishId)).dish_id()
+        ));
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{restaurantId}/dishes/{dishId}/out-of-stock")
+    public ResponseEntity<Void> markDishOutOfStock(@PathVariable UUID restaurantId,
+                                                   @PathVariable UUID dishId) {
+        markDishOutOfStockUseCase.markOutOfStock(new MarkDishOutOfStockCommand(restaurantId, dishId));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{restaurantId}/dishes/{dishId}/back-in-stock")
+    public ResponseEntity<Void> markDishBackInStock(@PathVariable UUID restaurantId,
+                                                    @PathVariable UUID dishId) {
+        markDishBackInStockUseCase.markBackInStock(new MarkDishBackInStockCommand(restaurantId, dishId));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{restaurantId}/manual-close")
+    public ResponseEntity<Void> manuallyClose(@PathVariable UUID restaurantId) {
+        manuallyOpenCloseRestaurantUseCase.manuallyClose(new ManuallyOpenCloseRestaurantCommand(restaurantId));
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{restaurantId}/manual-open")
+    public ResponseEntity<Void> manuallyOpen(@PathVariable UUID restaurantId) {
+        manuallyOpenCloseRestaurantUseCase.manuallyOpen(new ManuallyOpenCloseRestaurantCommand(restaurantId));
+        return ResponseEntity.ok().build();
+    }
+
+
+    private static OwnerInfoSecured getInfoFromToken(Jwt token, String message){
+        return OwnerInfoSecured.builder()
+                .subjectid(token.getClaimAsString(StandardClaimNames.SUB))
+                .firstName(token.getClaimAsString(StandardClaimNames.GIVEN_NAME))
+                .lastName(token.getClaimAsString(StandardClaimNames.FAMILY_NAME))
+                .email(token.getClaimAsString(StandardClaimNames.EMAIL))
+                .message(message)
+                .build();
+
+    }
+}
