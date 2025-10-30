@@ -1,6 +1,6 @@
 package be.kdg.prog6.project.restaurantmanagement.adapter.in;
 
-import be.kdg.prog6.project.identitymanagement.adapter.in.response.SecuredMessageDto;
+
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.request.AddDishRequest;
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.request.CreateRestaurantRequest;
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.request.EditDishRequest;
@@ -13,7 +13,7 @@ import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.Address;
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.OpeningHours;
 import be.kdg.prog6.project.restaurantmanagement.port.in.command.*;
 import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.*;
-import org.apache.coyote.Response;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,7 +21,7 @@ import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
+
 import java.util.List;
 import java.util.UUID;
 

@@ -7,14 +7,11 @@ import java.util.Map;
 
 public class OpeningHours {
 
-    // Map each day to an array of [openingTime, closingTime]
     private final Map<DayOfWeek, LocalTime[]> hours;
 
-    // Constructor: empty by default
     public OpeningHours() {
         this.hours = new HashMap<>();
     }
-
 
     // Set opening hours for a specific day
     public void setHours(DayOfWeek day, LocalTime open, LocalTime close) {
@@ -66,7 +63,6 @@ public class OpeningHours {
             String value = entry.getValue().trim();
 
             if (value.equalsIgnoreCase("Closed")) {
-                // Do not set hours for closed days
                 continue;
             }
 
