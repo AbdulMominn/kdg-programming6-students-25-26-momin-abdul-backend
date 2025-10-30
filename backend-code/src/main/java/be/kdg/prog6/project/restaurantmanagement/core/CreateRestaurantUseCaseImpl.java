@@ -34,7 +34,7 @@ public class CreateRestaurantUseCaseImpl implements CreateRestaurantUseCase {
 
         // Step 1: Check if a restaurant already exists for this owner
         OwnerId owner = OwnerId.of(command.ownerId());
-        Optional<Restaurant> existing = loadRestaurantPort.loadBy(owner);
+        Optional<Restaurant> existing = loadRestaurantPort.loadByOwnerId(owner);
         if (existing.isPresent()) {
             throw new IllegalStateException("Restaurant already exists for this owner");
         }

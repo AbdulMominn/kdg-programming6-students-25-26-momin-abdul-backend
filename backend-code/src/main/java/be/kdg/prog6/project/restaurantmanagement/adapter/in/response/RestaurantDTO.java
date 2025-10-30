@@ -6,14 +6,16 @@ import java.util.List;
 import java.util.Map;
 
 public record RestaurantDTO(
-        String Name,
+        String id,
+        String name,
         AddressDTO address,
         String email,
         List<String> pictureUrl,
         CuisineType cuisineType,
         int preparation_time,
         Map<String,String> openingHours,
-        String ownerId
+        String ownerId,
+        boolean manuallyClosed
 ) {
 
 }

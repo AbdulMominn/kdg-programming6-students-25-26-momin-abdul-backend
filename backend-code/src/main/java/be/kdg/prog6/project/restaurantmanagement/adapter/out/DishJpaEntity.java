@@ -26,7 +26,7 @@ public class DishJpaEntity {
     @Enumerated(EnumType.STRING)
     private FoodTags tag;
 
-    @Column(name="picture_url")
+    @Column(name="picture_url", length=2048)
     private String pictureUrl;
 
     private boolean outOfStock = false;

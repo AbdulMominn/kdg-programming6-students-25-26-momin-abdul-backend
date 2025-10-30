@@ -44,8 +44,8 @@ Content-Type: application/x-www-form-urlencoded
 grant_type = password &
 client_id = backend-client &
 client_secret = 2Tf53ChQVpmM04YNo2fc5IgKDe7t22mM  &
-username = owner &
-password = owner
+username = AbdulMomin &
+password = hello
 
 
 //saving the access token
@@ -112,3 +112,7 @@ PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/manual-close
 ###
 
 PUT http://localhost:8080/0aa20fc0-76fb-4c27-84f1-684c48662062/manual-open
+
+###
+GET http://localhost:8080/owner/restaurant
+Authorization: Bearer {{access_token}}

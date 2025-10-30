@@ -9,5 +9,8 @@ public record DishId(
         return new DishId(UUID.randomUUID());
     }
 
-
+    @Override
+    public String toString() {
+        return dish_id.toString();
+    }
 }

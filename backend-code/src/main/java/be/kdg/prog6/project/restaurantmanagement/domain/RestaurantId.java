@@ -13,5 +13,9 @@ public record RestaurantId(
     public static RestaurantId create() {
         return new RestaurantId(UUID.randomUUID());
     }
+    @Override
+    public String toString() {
+        return restaurant_id.toString();
+    }
 
 }

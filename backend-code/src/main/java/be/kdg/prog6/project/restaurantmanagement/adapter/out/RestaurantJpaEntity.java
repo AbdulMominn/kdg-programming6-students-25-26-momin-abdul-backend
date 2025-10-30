@@ -2,6 +2,7 @@ package be.kdg.prog6.project.restaurantmanagement.adapter.out;
 
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.CuisineType;
 import jakarta.persistence.*;
+import org.hibernate.sql.results.graph.Fetch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,7 @@ public class RestaurantJpaEntity {
     @Column(nullable = false)
     private String email;
     @ElementCollection
-    @Column(name="picture_url")
+    @Column(name="picture_url" ,length=2048)
     private List<String> pictureUrls;
     @Enumerated(EnumType.STRING)
     private CuisineType cuisineType;

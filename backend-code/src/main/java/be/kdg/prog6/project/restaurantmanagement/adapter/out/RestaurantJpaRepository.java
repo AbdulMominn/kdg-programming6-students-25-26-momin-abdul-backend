@@ -12,5 +12,6 @@ public interface RestaurantJpaRepository extends JpaRepository<RestaurantJpaEnti
 
     Optional<RestaurantJpaEntity> findByRestaurantId(UUID restaurantId);
 
+
 }
 

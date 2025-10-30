@@ -39,5 +39,12 @@ public class ManuallyOpenCloseRestaurantUseCaseImpl implements ManuallyOpenClose
         saveRestaurantPorts.forEach(port -> port.save(restaurant));
     }
 
+    @Override
+    public boolean isRestaurantOpen(ManuallyOpenCloseRestaurantCommand command) {
+        Restaurant restaurant = loadRestaurantPort.loadByRestaurantId(new RestaurantId(command.restaurantId()))
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
+        return restaurant.isOpenNow();
+    }
+
 
 }

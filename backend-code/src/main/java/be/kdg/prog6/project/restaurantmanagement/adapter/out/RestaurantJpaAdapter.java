@@ -2,6 +2,7 @@ package be.kdg.prog6.project.restaurantmanagement.adapter.out;
 
 import be.kdg.prog6.project.restaurantmanagement.domain.*;
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.Address;
+import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.OpeningHours;
 import be.kdg.prog6.project.restaurantmanagement.port.out.LoadRestaurantPort;
 import be.kdg.prog6.project.restaurantmanagement.port.out.SaveRestaurantPort;
 import org.springframework.stereotype.Repository;
@@ -19,12 +20,17 @@ public class RestaurantJpaAdapter implements SaveRestaurantPort, LoadRestaurantP
         this.restaurantRepo = restaurantRepo;
     }
 
-    public Optional<Restaurant> loadBy(OwnerId owner) {
+    public Optional<Restaurant> loadByOwnerId(OwnerId owner) {
         return restaurantRepo.findByOwnerId(owner.owner_id())
                 .map(this::toDomainRestaurant);
     }
     public Optional<Restaurant> loadByRestaurantId(RestaurantId restaurantId) {
         return restaurantRepo.findByRestaurantId(restaurantId.restaurant_id()).map(this::toDomainRestaurant);
+    }
+
+    @Override
+    public List<Restaurant> findAll() {
+        return restaurantRepo.findAll().stream().map(this::toDomainRestaurant).collect(Collectors.toList());
     }
 
 
@@ -118,6 +124,8 @@ public class RestaurantJpaAdapter implements SaveRestaurantPort, LoadRestaurantP
                     .toList();
         }
 
+        OpeningHours openingHours = entity.getOpeningHours().toDomain();
+
         Restaurant restaurant = new Restaurant(
                 new RestaurantId(entity.getRestaurantId()),
                 new OwnerId(entity.getOwnerId()),
@@ -129,7 +137,7 @@ public class RestaurantJpaAdapter implements SaveRestaurantPort, LoadRestaurantP
                 entity.getPreparationTime(),
                 dishes
         );
-
+        restaurant.setOpeningHours(openingHours);
         restaurant.setManuallyClosed(entity.isManuallyClosed());
 
         return restaurant;

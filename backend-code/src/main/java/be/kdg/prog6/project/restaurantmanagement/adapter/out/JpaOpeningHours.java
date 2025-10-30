@@ -81,18 +81,21 @@ public class JpaOpeningHours {
     // Converter back to domain
     public OpeningHours toDomain() {
         OpeningHours oh = new OpeningHours();
-        oh.setHours(DayOfWeek.MONDAY, parse(monday)[0], parse(monday)[1]);
-        oh.setHours(DayOfWeek.TUESDAY, parse(tuesday)[0], parse(tuesday)[1]);
-        oh.setHours(DayOfWeek.WEDNESDAY, parse(wednesday)[0], parse(wednesday)[1]);
-        oh.setHours(DayOfWeek.THURSDAY, parse(thursday)[0], parse(thursday)[1]);
-        oh.setHours(DayOfWeek.FRIDAY, parse(friday)[0], parse(friday)[1]);
-        oh.setHours(DayOfWeek.SATURDAY, parse(saturday)[0], parse(saturday)[1]);
-        oh.setHours(DayOfWeek.SUNDAY, parse(sunday)[0], parse(sunday)[1]);
+        DayOfWeek[] days = DayOfWeek.values();
+        String[] values = {monday, tuesday, wednesday, thursday, friday, saturday, sunday};
+
+        for (int i = 0; i < days.length; i++) {
+            LocalTime[] times = parseSafe(values[i]);
+            oh.setHours(days[i], times[0], times[1]);
+        }
+
         return oh;
     }
 
-    private LocalTime[] parse(String s) {
-        if (s == null || s.equalsIgnoreCase("Closed")) return null;
+    private LocalTime[] parseSafe(String s) {
+        if (s == null || s.equalsIgnoreCase("Closed")) {
+            return new LocalTime[]{LocalTime.MIDNIGHT, LocalTime.MIDNIGHT};
+        }
         String[] parts = s.split("-");
         return new LocalTime[]{LocalTime.parse(parts[0]), LocalTime.parse(parts[1])};
     }
