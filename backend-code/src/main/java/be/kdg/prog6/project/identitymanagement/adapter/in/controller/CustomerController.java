@@ -1,0 +1,114 @@
+package be.kdg.prog6.project.identitymanagement.adapter.in.controller;
+
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.AddressDTO;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.DishDTO;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.RestaurantDTO;
+import be.kdg.prog6.project.restaurantmanagement.domain.Dish;
+import be.kdg.prog6.project.restaurantmanagement.domain.OwnerId;
+import be.kdg.prog6.project.restaurantmanagement.domain.Restaurant;
+import be.kdg.prog6.project.restaurantmanagement.domain.RestaurantId;
+import be.kdg.prog6.project.restaurantmanagement.port.in.command.ManuallyOpenCloseRestaurantCommand;
+import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.FindRestaurantsUseCase;
+import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.GetAllDishesUseCase;
+import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.ManuallyOpenCloseRestaurantUseCase;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/restaurants") // base path for customer/public endpoints
+public class CustomerController {
+
+    private final FindRestaurantsUseCase findRestaurantsUseCase;
+    private final GetAllDishesUseCase getAllDishesUseCase;
+    private final ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase;
+
+    public CustomerController(FindRestaurantsUseCase findRestaurantsUseCase, GetAllDishesUseCase getAllDishesUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase) {
+        this.findRestaurantsUseCase = findRestaurantsUseCase;
+        this.getAllDishesUseCase = getAllDishesUseCase;
+        this.manuallyOpenCloseRestaurantUseCase = manuallyOpenCloseRestaurantUseCase;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<RestaurantDTO>> findAll() {
+        List<RestaurantDTO> restaurantsDtos = this.findRestaurantsUseCase.findAllRestaurants().stream()
+                .map(restaurant -> new RestaurantDTO(
+                        restaurant.getId().toString(),
+                        restaurant.getName(),
+                        new AddressDTO(
+                                restaurant.getAddress().getStreet(),
+                                restaurant.getAddress().getCity(),
+                                restaurant.getAddress().getPostalCode(),
+                                restaurant.getAddress().getCountry()
+                        ),
+                        restaurant.getEmail(),
+                        restaurant.getPicturesUrl(),
+                        restaurant.getCuisineType(),
+                        restaurant.getPreparation_time(),
+                        restaurant.getOpeningHours().toMap(),
+                        restaurant.getOwnerId().owner_id().toString(),
+                        restaurant.getManuallyClosed()
+                ))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(restaurantsDtos);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RestaurantDTO> findById(@PathVariable UUID id) {
+        var restaurant = findRestaurantsUseCase.findRestaurantById(new RestaurantId(id));
+        if (restaurant == null) return ResponseEntity.notFound().build();
+
+        var dto = new RestaurantDTO(
+                restaurant.getId().toString(),
+                restaurant.getName(),
+                new AddressDTO(
+                        restaurant.getAddress().getStreet(),
+                        restaurant.getAddress().getCity(),
+                        restaurant.getAddress().getPostalCode(),
+                        restaurant.getAddress().getCountry()
+                ),
+                restaurant.getEmail(),
+                restaurant.getPicturesUrl(),
+                restaurant.getCuisineType(),
+                restaurant.getPreparation_time(),
+                restaurant.getOpeningHours().toMap(),
+                restaurant.getOwnerId().owner_id().toString(),
+                restaurant.getManuallyClosed()
+        );
+
+        return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping("/{restaurantId}/dishes")
+    public ResponseEntity<List<DishDTO>> getDishes(@PathVariable UUID restaurantId) {
+        List<Dish> dishes = getAllDishesUseCase.getAllDishesByRestaurant(new RestaurantId(restaurantId));
+        List<DishDTO> dto = dishes.stream()
+                .map(dish -> new DishDTO(
+                        dish.getDishId().toString(),
+                        dish.getName(),
+                        dish.getDishType(),
+                        dish.getFoodTags(),
+                        dish.getPrice(),
+                        dish.getPictureUrl(),
+                        dish.getState(),
+                        dish.isOutOfStock()
+                ))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping("/{restaurantId}/check-open")
+    public ResponseEntity<Boolean> checkIsOpen(@PathVariable UUID restaurantId) {
+        boolean isOpen = manuallyOpenCloseRestaurantUseCase.isRestaurantOpen(
+                new ManuallyOpenCloseRestaurantCommand(restaurantId)
+        );
+        return ResponseEntity.ok(isOpen);
+    }
+
+}
