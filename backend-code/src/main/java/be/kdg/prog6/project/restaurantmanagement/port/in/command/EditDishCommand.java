@@ -3,6 +3,7 @@ package be.kdg.prog6.project.restaurantmanagement.port.in.command;
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.DishType;
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.FoodTags;
 
+import java.util.Set;
 import java.util.UUID;
 
 public record EditDishCommand(
@@ -11,7 +12,7 @@ public record EditDishCommand(
      String name,
      double price,
      DishType type,
-     FoodTags tags,
+     Set<FoodTags> tags,
      String picture
 ) {
 }

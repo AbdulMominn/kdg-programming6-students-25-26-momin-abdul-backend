@@ -2,7 +2,8 @@ package be.kdg.prog6.project.restaurantmanagement.adapter.out;
 
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.CuisineType;
 import jakarta.persistence.*;
-import org.hibernate.sql.results.graph.Fetch;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,8 @@ import java.util.UUID;
 
 @Entity
 @Table
+@Getter
+@Setter
 public class RestaurantJpaEntity {
 
     @Id
@@ -19,8 +22,10 @@ public class RestaurantJpaEntity {
     private UUID ownerId;
     @Column(nullable = false)
     private String name;
+    @Setter
     @Embedded
     private JpaAddress address;
+    @Getter
     @Column(nullable = false)
     private String email;
     @ElementCollection
@@ -32,6 +37,9 @@ public class RestaurantJpaEntity {
     private JpaOpeningHours openingHours;
 
     private boolean manuallyClosed;
+
+    @Column(nullable = true)
+    private boolean manuallyOpen;
 
     @Column(nullable = false)
     private int preparationTime;
@@ -66,93 +74,5 @@ public class RestaurantJpaEntity {
         this.cuisineType = cuisineType;
         this.openingHours = openingHours;
         this.preparationTime = preparationTime;
-    }
-
-    public List<DishJpaEntity> getDishes() {
-        return dishes;
-    }
-
-    public void setDishes(List<DishJpaEntity> dishes) {
-        this.dishes = dishes;
-    }
-
-    public UUID getRestaurantId() {
-        return restaurantId;
-    }
-
-    public void setRestaurantId(UUID restaurant_Id) {
-        this.restaurantId = restaurant_Id;
-    }
-
-    public UUID getOwnerId() {
-        return ownerId;
-    }
-
-    public void setOwnerId(UUID ownerId) {
-        this.ownerId = ownerId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public JpaAddress getAddress() {
-        return address;
-    }
-
-    public void setAddress(JpaAddress address) {
-        this.address = address;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public List<String> getPictureUrls() {
-        return pictureUrls;
-    }
-
-    public void setPictureUrls(List<String> pictureUrls) {
-        this.pictureUrls = pictureUrls;
-    }
-
-    public CuisineType getCuisineType() {
-        return cuisineType;
-    }
-
-    public void setCuisineType(CuisineType cuisineType) {
-        this.cuisineType = cuisineType;
-    }
-
-    public int getPreparationTime() {
-        return preparationTime;
-    }
-
-    public void setPreparationTime(int preparationTime) {
-        this.preparationTime = preparationTime;
-    }
-
-    public JpaOpeningHours getOpeningHours() {
-        return openingHours;
-    }
-
-    public void setOpeningHours(JpaOpeningHours openingHours) {
-        this.openingHours = openingHours;
-    }
-
-    public boolean isManuallyClosed() {
-        return manuallyClosed;
-    }
-
-    public void setManuallyClosed(boolean restaurantClosed) {
-        this.manuallyClosed = restaurantClosed;
     }
 }

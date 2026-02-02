@@ -5,6 +5,8 @@ import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.DishType;
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.FoodTags;
 import jakarta.persistence.*;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -12,9 +14,10 @@ public class DishJpaEntity {
     @Id
     private UUID dishId;
 
-    @Column(unique = true, nullable = false)
+    //published attributes
+    @Column(unique = true, nullable = true)
     private String name;
-    @Column(nullable = false)
+    @Column(nullable = true)
     private double price;
 
     @Enumerated(EnumType.STRING)
@@ -23,8 +26,11 @@ public class DishJpaEntity {
     @Enumerated(EnumType.STRING)
     private DishStatus state;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "published_dish_tags", joinColumns = @JoinColumn(name = "dish_id"))
     @Enumerated(EnumType.STRING)
-    private FoodTags tag;
+    @Column(name = "food_tags")
+    private Set<FoodTags> tags = new HashSet<>();
 
     @Column(name="picture_url", length=2048)
     private String pictureUrl;
@@ -34,6 +40,30 @@ public class DishJpaEntity {
     @ManyToOne
     @JoinColumn(name="restaurant_id")
     private RestaurantJpaEntity restaurant;
+
+    // Draft fields
+    @Column(name="draft_name")
+    private String draftName;
+
+    @Column(name="draft_price")
+    private double draftPrice;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="draft_type")
+    private DishType draftType;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "draft_dish_tags", joinColumns = @JoinColumn(name = "dish_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "draft_tags")
+    private Set<FoodTags> draftTags = new HashSet<>();
+
+    @Column(name="draft_picture_url", length=2048)
+    private String draftPictureUrl;
+
+    @Column(name="has_pending_changes")
+    private boolean hasPendingChanges = false;
+
 
 
     public DishJpaEntity() {}
@@ -79,12 +109,12 @@ public class DishJpaEntity {
         this.state = state;
     }
 
-    public FoodTags getTag() {
-        return tag;
+    public Set<FoodTags> getTags() {
+        return tags;
     }
 
-    public void setTag(FoodTags tag) {
-        this.tag = tag;
+    public void setTags(Set<FoodTags> tags) {
+        this.tags = tags;
     }
 
     public String getPictureUrl() {
@@ -95,6 +125,14 @@ public class DishJpaEntity {
         this.pictureUrl = pictureUrl;
     }
 
+    public boolean isOutOfStock() {
+        return outOfStock;
+    }
+
+    public void setOutOfStock(boolean outOfStock) {
+        this.outOfStock = outOfStock;
+    }
+
     public RestaurantJpaEntity getRestaurant() {
         return restaurant;
     }
@@ -103,11 +141,51 @@ public class DishJpaEntity {
         this.restaurant = restaurant;
     }
 
-    public boolean isOutOfStock() {
-        return outOfStock;
+    public String getDraftName() {
+        return draftName;
     }
 
-    public void setOutOfStock(boolean outOfStock) {
-        this.outOfStock = outOfStock;
+    public void setDraftName(String draftName) {
+        this.draftName = draftName;
+    }
+
+    public double getDraftPrice() {
+        return draftPrice;
+    }
+
+    public void setDraftPrice(double draftPrice) {
+        this.draftPrice = draftPrice;
+    }
+
+    public DishType getDraftType() {
+        return draftType;
+    }
+
+    public void setDraftType(DishType draftType) {
+        this.draftType = draftType;
+    }
+
+    public Set<FoodTags> getDraftTags() {
+        return draftTags;
+    }
+
+    public void setDraftTags(Set<FoodTags> draftTags) {
+        this.draftTags = draftTags;
+    }
+
+    public String getDraftPictureUrl() {
+        return draftPictureUrl;
+    }
+
+    public void setDraftPictureUrl(String draftPictureUrl) {
+        this.draftPictureUrl = draftPictureUrl;
+    }
+
+    public boolean isHasPendingChanges() {
+        return hasPendingChanges;
+    }
+
+    public void setHasPendingChanges(boolean hasPendingChanges) {
+        this.hasPendingChanges = hasPendingChanges;
     }
 }

@@ -26,6 +26,13 @@ public class EditDishUseCaseImpl implements EditDishUseCase {
     public void editDish(EditDishCommand command) {
         Restaurant restaurant = loadRestaurantPort.loadByRestaurantId(new RestaurantId(command.restaurantId()))
                 .orElseThrow(() -> new IllegalArgumentException("No restaurant found with id: " + command.restaurantId()));
+        System.out.println("New update on draft before publish: " +
+                command.dishId() + ", " +
+                command.name() + ", " +
+                command.picture() + ", " +
+                command.price() + ", " +
+                command.type() + ", " +
+                command.tags());
         restaurant.editDish(new DishId(command.dishId()), command.name(), command.price(), command.type(), command.tags(), command.picture());
         saveRestaurantPorts.forEach(port -> port.save(restaurant));
     }

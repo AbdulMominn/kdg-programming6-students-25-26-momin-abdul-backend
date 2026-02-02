@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class Restaurant {
 
@@ -24,6 +25,7 @@ public class Restaurant {
     private final List<Dish> dishes = new ArrayList<>();
     private static final int MAX_PUBLISHED_DISHES = 10;
     private boolean manuallyClosed;
+    private boolean manuallyOpen;
 
 
 
@@ -107,9 +109,7 @@ public class Restaurant {
         return List.copyOf(dishes);
     }
 
-    public boolean getManuallyClosed() {
-        return manuallyClosed;
-    }
+
 
     public void setOpeningHours(OpeningHours openingHours) {
         this.openingHours = openingHours;
@@ -130,7 +130,7 @@ public class Restaurant {
     }
 
     public void editDish(DishId dishId, String name, double price,
-                         DishType type, FoodTags tags, String picture) {
+                         DishType type, Set<FoodTags> tags, String picture) {
         Dish dish = findDishOrThrow(dishId);
         dish.editAsDraft(name, price, type, tags, picture);
         domainEvents.add(new DishEditedEvent(this.id.restaurant_id(), dishId.dish_id(), name, price));
@@ -143,7 +143,6 @@ public class Restaurant {
         if (publishedCount >= MAX_PUBLISHED_DISHES) {
             throw new IllegalStateException("Cannot publish more than " + MAX_PUBLISHED_DISHES + " dishes");
         }
-
         dish.publish();
         domainEvents.add(new DishPublishedEvent(this.id.restaurant_id(), dishId.dish_id()));
     }
@@ -180,27 +179,37 @@ public class Restaurant {
 
     // close manually
     public void manuallyClose() {
-        if (manuallyClosed) throw new IllegalStateException("Restaurant is already manually closed");
         this.manuallyClosed = true;
+        this.manuallyOpen = false;
     }
 
     // open manually
     public void manuallyOpen() {
-        if (!manuallyClosed) throw new IllegalStateException("Restaurant is already manually open");
+       this.manuallyOpen = true;
+       this.manuallyClosed = false;
+    }
+
+    public void resetManualStatus() {
+        this.manuallyOpen = false;
         this.manuallyClosed = false;
     }
 
     public boolean isOpenNow() {
-        if (manuallyClosed) return false; // manual override
+        // Manual overrides take precedence
+        if (manuallyOpen) return true;      // manually opened
+        if (manuallyClosed) return false;   // manually closed
 
+        // Otherwise, check the schedule
         LocalTime now = LocalTime.now();
         DayOfWeek today = LocalDate.now().getDayOfWeek();
-
         return openingHours.isRestaurantOpen(today, now);
     }
 
-    public void setManuallyClosed(boolean manuallyClosed) {
-        this.manuallyClosed = manuallyClosed;
+    public boolean isManuallyClosed() {
+        return manuallyClosed;
+    }
+    public boolean isManuallyOpen() {
+        return manuallyOpen;
     }
 }
 

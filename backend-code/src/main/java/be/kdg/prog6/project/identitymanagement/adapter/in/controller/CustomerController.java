@@ -1,6 +1,7 @@
 package be.kdg.prog6.project.identitymanagement.adapter.in.controller;
 
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.AddressDTO;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.CustomerDishDTO;
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.DishDTO;
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.RestaurantDTO;
 import be.kdg.prog6.project.restaurantmanagement.domain.Dish;
@@ -51,7 +52,8 @@ public class CustomerController {
                         restaurant.getPreparation_time(),
                         restaurant.getOpeningHours().toMap(),
                         restaurant.getOwnerId().owner_id().toString(),
-                        restaurant.getManuallyClosed()
+                        restaurant.isManuallyClosed(),
+                        restaurant.isManuallyOpen()
                 ))
                 .collect(Collectors.toList());
 
@@ -78,17 +80,18 @@ public class CustomerController {
                 restaurant.getPreparation_time(),
                 restaurant.getOpeningHours().toMap(),
                 restaurant.getOwnerId().owner_id().toString(),
-                restaurant.getManuallyClosed()
+                restaurant.isManuallyClosed(),
+                restaurant.isManuallyOpen()
         );
 
         return ResponseEntity.ok(dto);
     }
 
     @GetMapping("/{restaurantId}/dishes")
-    public ResponseEntity<List<DishDTO>> getDishes(@PathVariable UUID restaurantId) {
+    public ResponseEntity<List<CustomerDishDTO>> getDishes(@PathVariable UUID restaurantId) {
         List<Dish> dishes = getAllDishesUseCase.getAllDishesByRestaurant(new RestaurantId(restaurantId));
-        List<DishDTO> dto = dishes.stream()
-                .map(dish -> new DishDTO(
+        List<CustomerDishDTO> dto = dishes.stream()
+                .map(dish -> new CustomerDishDTO(
                         dish.getDishId().toString(),
                         dish.getName(),
                         dish.getDishType(),

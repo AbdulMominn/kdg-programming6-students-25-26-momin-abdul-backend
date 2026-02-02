@@ -73,7 +73,8 @@ public class RestaurantController {
                 restaurant.getPreparation_time(),
                 restaurant.getOpeningHours().toMap(),
                 restaurant.getOwnerId().owner_id().toString(),
-                restaurant.getManuallyClosed()
+                restaurant.isManuallyClosed(),
+                restaurant.isManuallyOpen()
         );
 
 
@@ -112,7 +113,8 @@ public class RestaurantController {
                 restaurant.getPreparation_time(),
                 restaurant.getOpeningHours().toMap(),
                 restaurant.getOwnerId().owner_id().toString(),
-                restaurant.getManuallyClosed()
+                restaurant.isManuallyClosed(),
+                restaurant.isManuallyOpen()
 
         ));
     }
@@ -135,17 +137,23 @@ public class RestaurantController {
     @GetMapping("/{restaurantId}/dishes")
     public ResponseEntity<List<DishDTO>> getDishesByRestaurant (@PathVariable UUID restaurantId){
        List<Dish> dishes = getAllDishesUseCase.getAllDishesByRestaurant(new RestaurantId(restaurantId));
-       List<DishDTO> dishesDTO = dishes.stream()
-               .map(dish -> new DishDTO(
-                       dish.getDishId().toString(),
-                       dish.getName(),
-                       dish.getDishType(),
-                       dish.getFoodTags(),
-                       dish.getPrice(),
-                       dish.getPictureUrl(),
-                       dish.getState(),
-                       dish.isOutOfStock()
-               )).toList();
+        List<DishDTO> dishesDTO = dishes.stream()
+                .map(dish -> new DishDTO(
+                        dish.getDishId().toString(),
+                        dish.getName(),
+                        dish.getDraftName(),
+                        dish.getDishType(),
+                        dish.getDraftType(),
+                        dish.getFoodTags(),
+                        dish.getPrice(),
+                        dish.getDraftPrice(),
+                        dish.getPictureUrl(),
+                        dish.getDraftPictureUrl(),
+                        dish.getDraftFoodTags(),
+                        dish.getState(),
+                        dish.isOutOfStock(),
+                        dish.isHasPendingChanges()
+                )).toList();
         return ResponseEntity.ok(dishesDTO);
     }
 
@@ -156,13 +164,20 @@ public class RestaurantController {
                                          @RequestBody EditDishRequest request) {
        EditDishCommand command = new EditDishCommand(new RestaurantId(UUID.fromString(restaurantId)).restaurant_id(),
                new DishId(UUID.fromString(dishId)).dish_id(),
-               request.name(),
-               request.price(),
-               request.type(),
-               request.tags(),
-               request.pictureUrl());
+               request.draftName(),
+               request.draftPrice(),
+               request.draftFoodType(),
+               request.draftFoodTags(),
+               request.draftPictureUrl());
 
-       editDishUseCase.editDish(command);
+        System.out.println(
+                request.draftFoodTags() + ", " +
+                        request.draftName() + ", " +
+                        request.draftPrice() + ", " +
+                        request.draftFoodType()+ ", " +
+                        request.draftName());
+
+        editDishUseCase.editDish(command);
 
         return ResponseEntity.ok().build();
     }
@@ -210,6 +225,11 @@ public class RestaurantController {
     @PutMapping("/{restaurantId}/manual-open")
     public ResponseEntity<Void> manuallyOpen(@PathVariable UUID restaurantId) {
         manuallyOpenCloseRestaurantUseCase.manuallyOpen(new ManuallyOpenCloseRestaurantCommand(restaurantId));
+        return ResponseEntity.ok().build();
+    }
+    @PutMapping("/{restaurantId}/reset-status")
+    public ResponseEntity<Void> resetManualStatus(@PathVariable UUID restaurantId) {
+        manuallyOpenCloseRestaurantUseCase.resetManualStatus(new ManuallyOpenCloseRestaurantCommand(restaurantId));
         return ResponseEntity.ok().build();
     }
 

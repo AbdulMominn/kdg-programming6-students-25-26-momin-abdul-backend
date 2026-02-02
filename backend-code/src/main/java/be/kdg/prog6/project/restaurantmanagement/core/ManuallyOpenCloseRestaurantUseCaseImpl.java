@@ -40,6 +40,15 @@ public class ManuallyOpenCloseRestaurantUseCaseImpl implements ManuallyOpenClose
     }
 
     @Override
+    public void resetManualStatus(ManuallyOpenCloseRestaurantCommand command) {
+        Restaurant restaurant = loadRestaurantPort.loadByRestaurantId(new RestaurantId(command.restaurantId()))
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
+        restaurant.resetManualStatus();
+        saveRestaurantPorts.forEach(port -> port.save(restaurant));
+    }
+
+
+    @Override
     public boolean isRestaurantOpen(ManuallyOpenCloseRestaurantCommand command) {
         Restaurant restaurant = loadRestaurantPort.loadByRestaurantId(new RestaurantId(command.restaurantId()))
                 .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));

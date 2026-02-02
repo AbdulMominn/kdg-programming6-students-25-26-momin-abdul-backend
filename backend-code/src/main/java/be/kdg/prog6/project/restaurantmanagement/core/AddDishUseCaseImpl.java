@@ -8,6 +8,7 @@ import be.kdg.prog6.project.restaurantmanagement.port.out.LoadRestaurantPort;
 import be.kdg.prog6.project.restaurantmanagement.port.out.SaveRestaurantPort;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,13 +34,13 @@ public class AddDishUseCaseImpl implements AddDishUseCase {
 
         Restaurant restaurant = maybeRestaurant.get();
 
+//       using draft constructor
         Dish newDish = new Dish(
                 command.name(),
                 command.type(),
-                command.tags(),
+                new HashSet<>(command.tags()),
                 command.price(),
-                command.picture(),
-                DishStatus.DRAFT
+                command.picture()
         );
 
         restaurant.addDish(newDish);

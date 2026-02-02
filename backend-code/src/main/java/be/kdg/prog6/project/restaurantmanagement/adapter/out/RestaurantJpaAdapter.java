@@ -2,11 +2,11 @@ package be.kdg.prog6.project.restaurantmanagement.adapter.out;
 
 import be.kdg.prog6.project.restaurantmanagement.domain.*;
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.Address;
-import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.OpeningHours;
 import be.kdg.prog6.project.restaurantmanagement.port.out.LoadRestaurantPort;
 import be.kdg.prog6.project.restaurantmanagement.port.out.SaveRestaurantPort;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -20,19 +20,24 @@ public class RestaurantJpaAdapter implements SaveRestaurantPort, LoadRestaurantP
         this.restaurantRepo = restaurantRepo;
     }
 
+    @Override
     public Optional<Restaurant> loadByOwnerId(OwnerId owner) {
         return restaurantRepo.findByOwnerId(owner.owner_id())
                 .map(this::toDomainRestaurant);
     }
+
+    @Override
     public Optional<Restaurant> loadByRestaurantId(RestaurantId restaurantId) {
-        return restaurantRepo.findByRestaurantId(restaurantId.restaurant_id()).map(this::toDomainRestaurant);
+        return restaurantRepo.findByRestaurantId(restaurantId.restaurant_id())
+                .map(this::toDomainRestaurant);
     }
 
     @Override
     public List<Restaurant> findAll() {
-        return restaurantRepo.findAll().stream().map(this::toDomainRestaurant).collect(Collectors.toList());
+        return restaurantRepo.findAll().stream()
+                .map(this::toDomainRestaurant)
+                .collect(Collectors.toList());
     }
-
 
     @Override
     public Restaurant save(Restaurant restaurant) {
@@ -42,61 +47,54 @@ public class RestaurantJpaAdapter implements SaveRestaurantPort, LoadRestaurantP
     }
 
     private RestaurantJpaEntity toJpaEntity(Restaurant restaurant) {
-        RestaurantJpaEntity entity;
-        JpaAddress jpaAddress = new JpaAddress(
+        RestaurantJpaEntity entity = new RestaurantJpaEntity();
+
+        if (restaurant.getId() != null) {
+            entity.setRestaurantId(restaurant.getId().restaurant_id());
+        }
+
+        entity.setOwnerId(restaurant.getOwnerId().owner_id());
+        entity.setName(restaurant.getName());
+        entity.setEmail(restaurant.getEmail());
+        entity.setCuisineType(restaurant.getCuisineType());
+        entity.setPreparationTime(restaurant.getPreparation_time());
+        entity.setPictureUrls(restaurant.getPicturesUrl());
+        entity.setManuallyClosed(restaurant.isManuallyClosed());
+        entity.setManuallyOpen(restaurant.isManuallyOpen());
+
+        entity.setAddress(new JpaAddress(
                 restaurant.getAddress().getStreet(),
                 restaurant.getAddress().getPostalCode(),
                 restaurant.getAddress().getCity(),
                 restaurant.getAddress().getCountry()
-        );
-        JpaOpeningHours jpaOpeningHours = JpaOpeningHours.fromDomain(restaurant.getOpeningHours());
+        ));
 
-        if (restaurant.getId() != null) {
-            entity = restaurantRepo.findByRestaurantId(restaurant.getId().restaurant_id())
-                    .orElse(new RestaurantJpaEntity(
-                            restaurant.getId().restaurant_id(),
-                            restaurant.getOwnerId().owner_id(),
-                            restaurant.getName(),
-                            jpaAddress,
-                            restaurant.getEmail(),
-                            restaurant.getPicturesUrl(),
-                            restaurant.getCuisineType(),
-                            jpaOpeningHours,
-                            restaurant.getPreparation_time()
-                    ));
-        } else {
-            entity = new RestaurantJpaEntity(
-                    restaurant.getOwnerId().owner_id(),
-                    restaurant.getName(),
-                    jpaAddress,
-                    restaurant.getEmail(),
-                    restaurant.getPicturesUrl(),
-                    restaurant.getCuisineType(),
-                    restaurant.getPreparation_time(),
-                    jpaOpeningHours
-
-            );
-        }
-
-        List<DishJpaEntity> jpaDishes = restaurant.getDishes().stream()
-                .map(dish -> {
-                    DishJpaEntity jpaDish = new DishJpaEntity();
-                    jpaDish.setDishId(dish.getDishId().dish_id());
-                    jpaDish.setName(dish.getName());
-                    jpaDish.setPrice(dish.getPrice());
-                    jpaDish.setDishType(dish.getDishType());
-                    jpaDish.setState(dish.getState());
-                    jpaDish.setTag(dish.getFoodTags());
-                    jpaDish.setPictureUrl(dish.getPictureUrl());
-                    jpaDish.setOutOfStock(dish.isOutOfStock());
-                    jpaDish.setRestaurant(entity);
-                    return jpaDish;
-                })
-                .collect(Collectors.toList());
+        entity.setOpeningHours(JpaOpeningHours.fromDomain(restaurant.getOpeningHours()));
 
         entity.getDishes().clear();
-        entity.getDishes().addAll(jpaDishes);
-        entity.setManuallyClosed(restaurant.getManuallyClosed());
+        restaurant.getDishes().forEach(dish -> {
+            DishJpaEntity jpaDish = new DishJpaEntity();
+            jpaDish.setDishId(dish.getDishId().dish_id());
+            jpaDish.setName(dish.getName());
+            jpaDish.setPrice(dish.getPrice());
+            jpaDish.setDishType(dish.getDishType());
+            jpaDish.setState(dish.getState());
+            jpaDish.setTags(dish.getFoodTags());                 // published tags
+            jpaDish.setPictureUrl(dish.getPictureUrl());
+            jpaDish.setOutOfStock(dish.isOutOfStock());
+
+            // Draft fields
+            jpaDish.setDraftName(dish.getDraftName());
+            jpaDish.setDraftPrice(dish.getDraftPrice());
+            jpaDish.setDraftType(dish.getDraftType());
+            jpaDish.setDraftTags(dish.getDraftFoodTags());       // draft tags
+            jpaDish.setDraftPictureUrl(dish.getDraftPictureUrl());
+            jpaDish.setHasPendingChanges(dish.isHasPendingChanges());
+
+            jpaDish.setRestaurant(entity);
+            entity.getDishes().add(jpaDish);
+        });
+
         return entity;
     }
 
@@ -108,23 +106,30 @@ public class RestaurantJpaAdapter implements SaveRestaurantPort, LoadRestaurantP
                 entity.getAddress().getCountry()
         );
 
-        List<Dish> dishes = null;
-        if (entity.getDishes() != null) {
-            dishes = entity.getDishes().stream()
-                    .map(jpaDish -> new Dish(
+        List<Dish> dishes = entity.getDishes().stream()
+                .map(jpaDish -> {
+                    Dish dish = new Dish(
                             new DishId(jpaDish.getDishId()),
                             jpaDish.getName(),
                             jpaDish.getDishType(),
-                            jpaDish.getTag(),
+                            jpaDish.getTags(),                  // published tags
                             jpaDish.getPrice(),
                             jpaDish.getPictureUrl(),
                             jpaDish.getState(),
                             jpaDish.isOutOfStock()
-                    ))
-                    .toList();
-        }
+                    );
 
-        OpeningHours openingHours = entity.getOpeningHours().toDomain();
+                    // Draft fields
+                    dish.setDraftName(jpaDish.getDraftName());
+                    dish.setDraftPrice(jpaDish.getDraftPrice());
+                    dish.setDraftType(jpaDish.getDraftType());
+                    dish.setDraftFoodTags(jpaDish.getDraftTags());      // draft tags
+                    dish.setDraftPictureUrl(jpaDish.getDraftPictureUrl());
+                    dish.setHasPendingChanges(jpaDish.isHasPendingChanges());
+
+                    return dish;
+                })
+                .toList();
 
         Restaurant restaurant = new Restaurant(
                 new RestaurantId(entity.getRestaurantId()),
@@ -137,10 +142,14 @@ public class RestaurantJpaAdapter implements SaveRestaurantPort, LoadRestaurantP
                 entity.getPreparationTime(),
                 dishes
         );
-        restaurant.setOpeningHours(openingHours);
-        restaurant.setManuallyClosed(entity.isManuallyClosed());
+
+        restaurant.setOpeningHours(entity.getOpeningHours().toDomain());
+        if (entity.isManuallyOpen()) {
+            restaurant.manuallyOpen();
+        } else if (entity.isManuallyClosed()) {
+            restaurant.manuallyClose();
+        }
 
         return restaurant;
     }
-
 }
