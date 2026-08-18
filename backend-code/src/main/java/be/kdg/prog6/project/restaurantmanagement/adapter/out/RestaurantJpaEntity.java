@@ -52,7 +52,9 @@ public class RestaurantJpaEntity {
         this.restaurantId = UUID.randomUUID();
     }
 
-    public RestaurantJpaEntity(UUID ownerId, String name, JpaAddress address, String email, List<String> pictureUrls, CuisineType cuisineType, int preparationTime, JpaOpeningHours openingHours) {
+    public RestaurantJpaEntity(UUID ownerId, String name, JpaAddress address, String email,
+                               List<String> pictureUrls, CuisineType cuisineType,
+                               int preparationTime, JpaOpeningHours openingHours) {
         this();
         this.ownerId = ownerId;
         this.name = name;
@@ -63,6 +65,8 @@ public class RestaurantJpaEntity {
         this.preparationTime = preparationTime;
         this.openingHours = openingHours;
     }
+
+
 
     public RestaurantJpaEntity(UUID restaurantId, UUID ownerId, String name, JpaAddress address, String email, List<String> pictureUrls, CuisineType cuisineType, JpaOpeningHours openingHours, int preparationTime) {
         this.restaurantId = restaurantId;

@@ -14,6 +14,7 @@ import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.OpeningHour
 import be.kdg.prog6.project.restaurantmanagement.port.in.command.*;
 import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.*;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -41,9 +42,9 @@ public class RestaurantController {
     private final ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase;
     private final FindRestaurantsUseCase findRestaurantsUseCase;
     private final GetAllDishesUseCase getAllDishesUseCase;
+    private final PublishAllPendingDishesUseCase publishAllPendingDishesUseCase;
 
-
-    public RestaurantController(CreateRestaurantUseCase createRestaurantUseCase, AddDishUseCase addDishUseCase, EditDishUseCase editDishUseCase, PublishDishUseCase publishDishUseCase, UnpublishDishUseCase unpublishDishUseCase, MarkDishBackInStockUseCase markDishBackInStockUseCase, MarkDishOutOfStockUseCase markDishOutOfStockUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase, FindRestaurantsUseCase findRestaurantsUseCase, GetAllDishesUseCase getAllDishesUseCase) {
+    public RestaurantController(CreateRestaurantUseCase createRestaurantUseCase, AddDishUseCase addDishUseCase, EditDishUseCase editDishUseCase, PublishDishUseCase publishDishUseCase, UnpublishDishUseCase unpublishDishUseCase, MarkDishBackInStockUseCase markDishBackInStockUseCase, MarkDishOutOfStockUseCase markDishOutOfStockUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase, FindRestaurantsUseCase findRestaurantsUseCase, GetAllDishesUseCase getAllDishesUseCase, PublishAllPendingDishesUseCase publishAllPendingDishesUseCase) {
         this.createRestaurantUseCase = createRestaurantUseCase;
         this.addDishUseCase = addDishUseCase;
         this.editDishUseCase = editDishUseCase;
@@ -54,18 +55,24 @@ public class RestaurantController {
         this.manuallyOpenCloseRestaurantUseCase = manuallyOpenCloseRestaurantUseCase;
         this.findRestaurantsUseCase = findRestaurantsUseCase;
         this.getAllDishesUseCase = getAllDishesUseCase;
+        this.publishAllPendingDishesUseCase = publishAllPendingDishesUseCase;
     }
 
     @GetMapping
     public ResponseEntity<RestaurantDTO> getRestaurants(@AuthenticationPrincipal Jwt token){
         String subjectId = token.getClaimAsString(StandardClaimNames.SUB);
-        Restaurant restaurant = this.findRestaurantsUseCase.findRestaurantByOwnerId(new OwnerId(UUID.fromString(subjectId)));
+        Restaurant restaurant = findRestaurantsUseCase.findRestaurantByOwnerId(new OwnerId(UUID.fromString(subjectId)));
+        if (restaurant == null) {
+            return ResponseEntity.ok(null);
+        }
         RestaurantDTO restaurantDTO = new RestaurantDTO(restaurant.getId().toString(),restaurant.getName(),
                 new AddressDTO(
                         restaurant.getAddress().getStreet(),
                         restaurant.getAddress().getCity(),
                         restaurant.getAddress().getPostalCode(),
-                        restaurant.getAddress().getCountry()
+                        restaurant.getAddress().getCountry(),
+                        restaurant.getAddress().getLatitude(),
+                        restaurant.getAddress().getLongitude()
                 ),
                 restaurant.getEmail(),
                 restaurant.getPicturesUrl(),
@@ -74,7 +81,8 @@ public class RestaurantController {
                 restaurant.getOpeningHours().toMap(),
                 restaurant.getOwnerId().owner_id().toString(),
                 restaurant.isManuallyClosed(),
-                restaurant.isManuallyOpen()
+                restaurant.isManuallyOpen(),
+                ""
         );
 
 
@@ -89,7 +97,7 @@ public class RestaurantController {
                 new Address(request.address().street(),
                         request.address().postalCode(),
                         request.address().city(),
-                        request.address().country()),
+                        request.address().country(), request.address().latitude(), request.address().longitude()),
                 request.email(),
                 request.pictureUrl(),
                 request.cuisineType(),
@@ -105,7 +113,9 @@ public class RestaurantController {
                         restaurant.getAddress().getStreet(),
                         restaurant.getAddress().getCity(),
                         restaurant.getAddress().getPostalCode(),
-                        restaurant.getAddress().getCountry()
+                        restaurant.getAddress().getCountry(),
+                        restaurant.getAddress().getLatitude(),
+                        restaurant.getAddress().getLongitude()
                 ),
                 restaurant.getEmail(),
                 restaurant.getPicturesUrl(),
@@ -114,7 +124,8 @@ public class RestaurantController {
                 restaurant.getOpeningHours().toMap(),
                 restaurant.getOwnerId().owner_id().toString(),
                 restaurant.isManuallyClosed(),
-                restaurant.isManuallyOpen()
+                restaurant.isManuallyOpen(),
+                ""
 
         ));
     }
@@ -239,6 +250,13 @@ public class RestaurantController {
                 new ManuallyOpenCloseRestaurantCommand(restaurantId)
         );
         return ResponseEntity.ok(isOpen);
+    }
+
+    @PostMapping("/{restaurantId}/dishes/publish-all-pending")
+    public ResponseEntity<Integer> publishAllPending(@PathVariable UUID restaurantId) {
+        int count = publishAllPendingDishesUseCase.publishAllPendingDishes(
+                new PublishAllPendingDishesCommand(new RestaurantId(restaurantId)));
+        return ResponseEntity.ok(count);
     }
 
 

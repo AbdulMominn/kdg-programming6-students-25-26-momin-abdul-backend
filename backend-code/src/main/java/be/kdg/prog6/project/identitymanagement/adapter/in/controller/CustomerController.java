@@ -1,5 +1,6 @@
 package be.kdg.prog6.project.identitymanagement.adapter.in.controller;
 
+import be.kdg.prog6.project.pricemanagement.port.in.usecases.GetPriceEvolutionUseCase;
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.AddressDTO;
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.CustomerDishDTO;
 import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.DishDTO;
@@ -27,34 +28,44 @@ public class CustomerController {
     private final FindRestaurantsUseCase findRestaurantsUseCase;
     private final GetAllDishesUseCase getAllDishesUseCase;
     private final ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase;
+    private final GetPriceEvolutionUseCase getPriceEvolutionUseCase;
 
-    public CustomerController(FindRestaurantsUseCase findRestaurantsUseCase, GetAllDishesUseCase getAllDishesUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase) {
+    public CustomerController(FindRestaurantsUseCase findRestaurantsUseCase, GetAllDishesUseCase getAllDishesUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase, GetPriceEvolutionUseCase getPriceEvolutionUseCase) {
         this.findRestaurantsUseCase = findRestaurantsUseCase;
         this.getAllDishesUseCase = getAllDishesUseCase;
         this.manuallyOpenCloseRestaurantUseCase = manuallyOpenCloseRestaurantUseCase;
+        this.getPriceEvolutionUseCase = getPriceEvolutionUseCase;
     }
 
     @GetMapping
     public ResponseEntity<List<RestaurantDTO>> findAll() {
+
         List<RestaurantDTO> restaurantsDtos = this.findRestaurantsUseCase.findAllRestaurants().stream()
-                .map(restaurant -> new RestaurantDTO(
-                        restaurant.getId().toString(),
-                        restaurant.getName(),
-                        new AddressDTO(
-                                restaurant.getAddress().getStreet(),
-                                restaurant.getAddress().getCity(),
-                                restaurant.getAddress().getPostalCode(),
-                                restaurant.getAddress().getCountry()
-                        ),
-                        restaurant.getEmail(),
-                        restaurant.getPicturesUrl(),
-                        restaurant.getCuisineType(),
-                        restaurant.getPreparation_time(),
-                        restaurant.getOpeningHours().toMap(),
-                        restaurant.getOwnerId().owner_id().toString(),
-                        restaurant.isManuallyClosed(),
-                        restaurant.isManuallyOpen()
-                ))
+                .map(restaurant ->{
+                    String priceRange = getPriceEvolutionUseCase.getCurrentCategory(restaurant.getId().restaurant_id()).name().toLowerCase();
+                    return new RestaurantDTO(
+                            restaurant.getId().toString(),
+                            restaurant.getName(),
+                            new AddressDTO(
+                                    restaurant.getAddress().getStreet(),
+                                    restaurant.getAddress().getCity(),
+                                    restaurant.getAddress().getPostalCode(),
+                                    restaurant.getAddress().getCountry(),
+                                    restaurant.getAddress().getLatitude(),
+                                    restaurant.getAddress().getLongitude()
+                            ),
+                            restaurant.getEmail(),
+                            restaurant.getPicturesUrl(),
+                            restaurant.getCuisineType(),
+                            restaurant.getPreparation_time(),
+                            restaurant.getOpeningHours().toMap(),
+                            restaurant.getOwnerId().owner_id().toString(),
+                            restaurant.isManuallyClosed(),
+                            restaurant.isManuallyOpen(),
+                            priceRange
+                    );
+
+                } )
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(restaurantsDtos);
@@ -64,6 +75,7 @@ public class CustomerController {
     public ResponseEntity<RestaurantDTO> findById(@PathVariable UUID id) {
         var restaurant = findRestaurantsUseCase.findRestaurantById(new RestaurantId(id));
         if (restaurant == null) return ResponseEntity.notFound().build();
+        String priceRange =  getPriceEvolutionUseCase.getCurrentCategory(restaurant.getId().restaurant_id()).name().toLowerCase();
 
         var dto = new RestaurantDTO(
                 restaurant.getId().toString(),
@@ -72,7 +84,9 @@ public class CustomerController {
                         restaurant.getAddress().getStreet(),
                         restaurant.getAddress().getCity(),
                         restaurant.getAddress().getPostalCode(),
-                        restaurant.getAddress().getCountry()
+                        restaurant.getAddress().getCountry(),
+                        restaurant.getAddress().getLatitude(),
+                        restaurant.getAddress().getLongitude()
                 ),
                 restaurant.getEmail(),
                 restaurant.getPicturesUrl(),
@@ -81,7 +95,8 @@ public class CustomerController {
                 restaurant.getOpeningHours().toMap(),
                 restaurant.getOwnerId().owner_id().toString(),
                 restaurant.isManuallyClosed(),
-                restaurant.isManuallyOpen()
+                restaurant.isManuallyOpen(),
+                priceRange
         );
 
         return ResponseEntity.ok(dto);
@@ -113,5 +128,6 @@ public class CustomerController {
         );
         return ResponseEntity.ok(isOpen);
     }
+
 
 }

@@ -32,7 +32,6 @@ public class CreateRestaurantUseCaseImpl implements CreateRestaurantUseCase {
 
         OpeningHours openingHours = OpeningHours.from(command.openingHours().toMap());
 
-        // Step 1: Check if a restaurant already exists for this owner
         OwnerId owner = OwnerId.of(command.ownerId());
         Optional<Restaurant> existing = loadRestaurantPort.loadByOwnerId(owner);
         if (existing.isPresent()) {
@@ -42,7 +41,6 @@ public class CreateRestaurantUseCaseImpl implements CreateRestaurantUseCase {
 
         saveRestaurantPorts.forEach(port -> port.save(restaurant));
 
-        // Step 4: Return created restaurant
         return restaurant;
     }
 }

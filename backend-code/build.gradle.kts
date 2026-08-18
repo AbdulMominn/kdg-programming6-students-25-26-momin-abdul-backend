@@ -22,6 +22,11 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+
+    //Stripe
+    implementation("com.stripe:stripe-java:21.1.0")
 
     implementation("org.apache.logging.log4j:log4j-api:2.20.0")
     implementation("org.apache.logging.log4j:log4j-core:2.20.0")
@@ -33,6 +38,11 @@ dependencies {
     // Spring Modulith
     implementation("org.springframework.modulith:spring-modulith-starter-core:1.4.1")
     implementation("org.springframework.modulith:spring-modulith-core:1.4.1")
+    implementation("org.springframework.modulith:spring-modulith-events-api:1.4.1")
+    runtimeOnly("org.springframework.modulith:spring-modulith-events-amqp:1.4.1")
+
+    //RABBITMQ
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
 
     // PostgreSQL runtime
     runtimeOnly("org.postgresql:postgresql")

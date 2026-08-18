@@ -4,7 +4,9 @@ public record AddressDTO(
         String street,
         String city,
         int postalCode,
-        String country
+        String country,
+        Double latitude,
+        Double longitude
 ) {
 
 }

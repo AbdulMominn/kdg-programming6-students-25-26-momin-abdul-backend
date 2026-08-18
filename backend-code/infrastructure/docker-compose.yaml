@@ -33,6 +33,7 @@ services:
 
   delivery_service:
     image: registry.gitlab.com/kdg-ti/programming6/material/2025-2026/delivery-service
+    platform: linux/amd64
     environment:
       SPRING_PROFILES_ACTIVE: 'docker'
       SPRING_RABBITMQ_HOST: 'app_rabbitmq'

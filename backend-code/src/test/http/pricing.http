@@ -1,0 +1,14 @@
+### Set initial price range criteria
+POST http://localhost:8080/api/pricing/criteria
+Content-Type: application/json
+
+{
+  "effectiveFrom": "2025-01-01T00:00:00",
+  "cheapMax": 10.00,
+  "regularMax": 30.00,
+  "expensiveMax": 60.00,
+  "premiumMin": 60.01
+}
+
+### Get price evolution for a restaurant
+GET http://localhost:8080/api/pricing/restaurants/{restaurantId}/evolution

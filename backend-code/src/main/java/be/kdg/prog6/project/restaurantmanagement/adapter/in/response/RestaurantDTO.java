@@ -16,7 +16,8 @@ public record RestaurantDTO(
         Map<String,String> openingHours,
         String ownerId,
         boolean manuallyClosed,
-        boolean manuallyOpen
+        boolean manuallyOpen,
+        String priceRange
 ) {
 
 }

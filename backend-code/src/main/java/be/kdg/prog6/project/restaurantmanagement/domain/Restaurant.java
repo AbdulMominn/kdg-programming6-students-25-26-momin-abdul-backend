@@ -1,6 +1,7 @@
 package be.kdg.prog6.project.restaurantmanagement.domain;
 
 import be.kdg.prog6.project.common.events.*;
+import be.kdg.prog6.project.pricemanagement.domain.PriceRange;
 import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.*;
 
 import java.time.DayOfWeek;
@@ -26,6 +27,7 @@ public class Restaurant {
     private static final int MAX_PUBLISHED_DISHES = 10;
     private boolean manuallyClosed;
     private boolean manuallyOpen;
+
 
 
 
@@ -147,6 +149,23 @@ public class Restaurant {
         domainEvents.add(new DishPublishedEvent(this.id.restaurant_id(), dishId.dish_id()));
     }
 
+    public int publishAllPendingDishes() {
+        List<Dish> pending = dishes.stream()
+                .filter(Dish::isHasPendingChanges)
+                .toList();
+        int published = 0;
+        for (Dish dish : pending) {
+            long publishedCount = dishes.stream()
+                    .filter(d -> d.getState() == DishStatus.PUBLISHED)
+                    .count();
+            if (publishedCount >= MAX_PUBLISHED_DISHES) break;
+            dish.publish();
+            domainEvents.add(new DishPublishedEvent(this.id.restaurant_id(), dish.getDishId().dish_id()));
+            published++;
+        }
+        return published;
+    }
+
     public void unpublishDish(DishId dishId) {
         Dish dish = findDishOrThrow(dishId);
         dish.unpublish();
@@ -211,6 +230,7 @@ public class Restaurant {
     public boolean isManuallyOpen() {
         return manuallyOpen;
     }
+
 }
 
 
