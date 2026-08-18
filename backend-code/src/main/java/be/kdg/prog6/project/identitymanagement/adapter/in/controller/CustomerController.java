@@ -1,15 +1,15 @@
 package be.kdg.prog6.project.identitymanagement.adapter.in.controller;
 
+import be.kdg.prog6.project.ordermanagement.domain.Coordinates;
 import be.kdg.prog6.project.pricemanagement.port.in.usecases.GetPriceEvolutionUseCase;
-import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.AddressDTO;
-import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.CustomerDishDTO;
-import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.DishDTO;
-import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.RestaurantDTO;
+import be.kdg.prog6.project.restaurantmanagement.adapter.in.response.*;
 import be.kdg.prog6.project.restaurantmanagement.domain.Dish;
 import be.kdg.prog6.project.restaurantmanagement.domain.OwnerId;
 import be.kdg.prog6.project.restaurantmanagement.domain.Restaurant;
 import be.kdg.prog6.project.restaurantmanagement.domain.RestaurantId;
+import be.kdg.prog6.project.restaurantmanagement.domain.valueobjects.DeliveryTimeEstimate;
 import be.kdg.prog6.project.restaurantmanagement.port.in.command.ManuallyOpenCloseRestaurantCommand;
+import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.CalculateDeliveryTimeUseCase;
 import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.FindRestaurantsUseCase;
 import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.GetAllDishesUseCase;
 import be.kdg.prog6.project.restaurantmanagement.port.in.usecases.ManuallyOpenCloseRestaurantUseCase;
@@ -29,12 +29,14 @@ public class CustomerController {
     private final GetAllDishesUseCase getAllDishesUseCase;
     private final ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase;
     private final GetPriceEvolutionUseCase getPriceEvolutionUseCase;
+    private final CalculateDeliveryTimeUseCase calculateDeliveryTimeUseCase;
 
-    public CustomerController(FindRestaurantsUseCase findRestaurantsUseCase, GetAllDishesUseCase getAllDishesUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase, GetPriceEvolutionUseCase getPriceEvolutionUseCase) {
+    public CustomerController(FindRestaurantsUseCase findRestaurantsUseCase, GetAllDishesUseCase getAllDishesUseCase, ManuallyOpenCloseRestaurantUseCase manuallyOpenCloseRestaurantUseCase, GetPriceEvolutionUseCase getPriceEvolutionUseCase, CalculateDeliveryTimeUseCase calculateDeliveryTimeUseCase) {
         this.findRestaurantsUseCase = findRestaurantsUseCase;
         this.getAllDishesUseCase = getAllDishesUseCase;
         this.manuallyOpenCloseRestaurantUseCase = manuallyOpenCloseRestaurantUseCase;
         this.getPriceEvolutionUseCase = getPriceEvolutionUseCase;
+        this.calculateDeliveryTimeUseCase = calculateDeliveryTimeUseCase;
     }
 
     @GetMapping
@@ -127,6 +129,26 @@ public class CustomerController {
                 new ManuallyOpenCloseRestaurantCommand(restaurantId)
         );
         return ResponseEntity.ok(isOpen);
+    }
+
+    @GetMapping("/{restaurantId}/delivery-estimate")
+    public ResponseEntity<DeliveryTimeEstimateDTO> getDeliveryEstimate(
+            @PathVariable UUID restaurantId,
+            @RequestParam Double latitude,
+            @RequestParam Double longitude) {
+
+        Coordinates customerLocation = new Coordinates(latitude, longitude);
+        DeliveryTimeEstimate estimate = calculateDeliveryTimeUseCase.calculateForRestaurant(
+                new RestaurantId(restaurantId),
+                customerLocation
+        );
+
+        return ResponseEntity.ok(new DeliveryTimeEstimateDTO(
+                estimate.deliveryTimeMinutes(),
+                estimate.preparationTimeMinutes(),
+                estimate.busynessFactor(),
+                estimate.totalEstimatedMinutes()
+        ));
     }
 
 
